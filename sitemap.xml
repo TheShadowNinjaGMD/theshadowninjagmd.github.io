@@ -25,19 +25,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://theshadowninjagmd.github.io/cps-test/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://theshadowninjagmd.github.io/aim-trainer/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://theshadowninjagmd.github.io/reaction-test/</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -51,6 +39,12 @@
   <url>
     <loc>https://theshadowninjagmd.github.io/paste-image-to-download/</loc>
     <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://theshadowninjagmd.github.io/cobra-chess/</loc>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

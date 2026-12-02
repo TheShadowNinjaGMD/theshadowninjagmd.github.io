@@ -31,13 +31,24 @@
     'project-updates': 'Productivity'
   };
 
+  // Repos with a playable GitHub Pages demo whatever their GitHub homepage says
+  // (keys are lower-case repo names).
+  var EXTRA_DEMOS = { 'cobra-chess': true };
+
+  // A repo has a live demo when its GitHub homepage points at its Pages site (the SEO
+  // script sets that only for repos that have an index.html), or it is listed above.
+  function hasDemo(repo) {
+    return !!EXTRA_DEMOS[repo.name.toLowerCase()] ||
+      (repo.homepage || '').toLowerCase().indexOf(PAGES_BASE.toLowerCase()) === 0;
+  }
+
   // Only used when the GitHub API is unreachable (rate limit, offline).
   var FALLBACK = [
     { name: 'SwiftNote', description: 'A native macOS notes app written in Swift.', language: 'Swift' },
     { name: 'Focus-Shade', description: 'A macOS focus utility.', language: 'Swift' },
     { name: 'remindersmenubar', description: 'Apple Reminders in your menu bar.', language: 'Swift' },
     { name: 'MacClicker', description: 'An auto-clicker for macOS.', language: 'Swift' },
-    { name: 'cobra-chess', description: 'Chess tooling.', language: 'JavaScript' },
+    { name: 'cobra-chess', description: 'Play Stockfish 18 in your browser, offline, with post-game move review.', language: 'JavaScript' },
     { name: 'Timely.app', description: 'A free browser app.', language: 'JavaScript' },
     { name: 'Wordle', description: 'A browser word-guessing game.', language: 'JavaScript' },
     { name: 'aim-trainer', description: 'A browser aim trainer.', language: 'JavaScript' },
@@ -49,6 +60,9 @@
     r.stargazers_count = 0;
     r.fork = false;
     r.topics = [];
+    if (['cps-test', 'reaction-test'].indexOf(r.name) === -1 && r.language === 'JavaScript') {
+      r.homepage = PAGES_BASE + r.name + '/';
+    }
     return r;
   });
 
@@ -167,7 +181,7 @@
     }
 
     var actions = el('div', 'actions');
-    if (category === 'Web Games & Testers') {
+    if (hasDemo(repo)) {
       var demo = el('a', 'primary', 'Live demo');
       demo.href = PAGES_BASE + repo.name + '/'; demo.rel = 'noopener';
       actions.appendChild(demo);
