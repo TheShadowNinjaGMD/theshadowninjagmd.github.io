@@ -1,56 +1,41 @@
-# theshadowninjagmd.github.io
+# TheShadowNinjaGMD – Portfolio
 
-<!-- badges:begin -->
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Top language](https://img.shields.io/github/languages/top/TheShadowNinjaGMD/theshadowninjagmd.github.io)
-[![Stars](https://img.shields.io/github/stars/TheShadowNinjaGMD/theshadowninjagmd.github.io?style=flat)](https://github.com/TheShadowNinjaGMD/theshadowninjagmd.github.io/stargazers)
-[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://theshadowninjagmd.github.io/theshadowninjagmd.github.io/)
-<!-- badges:end -->
+My portfolio: an Apple-style, single-file site listing my open-source Mac apps, web apps and chess tools.
 
-> Portfolio and project index for TheShadowNinjaGMD
+**Live site:** https://theshadowninjagmd.github.io/
 
-## Overview
+## What's in `site/`
 
-Portfolio and project index for TheShadowNinjaGMD
+| File | Purpose |
+| --- | --- |
+| `index.html` | The whole site: styles, scripts, SEO tags and JSON-LD |
+| `og-image.png`, `favicon.svg` | Social card and icon (the favicon is also embedded in the HTML) |
+| `sitemap.xml`, `robots.txt` | Search engine discovery |
+| `404.html` | Not-found page |
+| `<key>.txt`, `.github/workflows/indexnow.yml` | IndexNow: pings Bing and others on every push |
+| `.nojekyll` | Serve the files as they are |
 
-## Tech Stack
+## Features
 
-- HTML, CSS, JavaScript
+- Light and dark appearance, following your device
+- Filter by Mac apps, web apps or chess, plus search (press `/`)
+- Settings with iOS-style toggles: appearance, animations, notifications, sounds, confetti
+- Copy buttons for the Homebrew commands
+- Live GitHub star count (fails quietly offline)
+- No dependencies and no build step
 
-## Usage
+## Publish
 
-Open the live version: **https://theshadowninjagmd.github.io/theshadowninjagmd.github.io/**
-
-To run it locally:
-
-```bash
-git clone https://github.com/TheShadowNinjaGMD/theshadowninjagmd.github.io.git
-cd theshadowninjagmd.github.io
+```sh
+./publish.sh "Update portfolio"
 ```
 
-```bash
-open index.html
-```
+Copies `site/` into `~/theshadowninjagmd.github.io` (cloning or creating the repo with `gh` if needed), then commits and pushes to `main`. Enable Pages once: **Settings → Pages → Deploy from branch → `main` / root**.
 
-## Contributing
+After it's live, submit `https://theshadowninjagmd.github.io/sitemap.xml` in Google Search Console.
 
-Issues and pull requests are welcome. For larger changes, please open an issue first to discuss what you would like to change.
+## Licence
 
-<!-- license:begin -->
-## License
+MIT. See [LICENSE](LICENSE).
 
-Released under the [MIT License](LICENSE).
-<!-- license:end -->
-
-<!-- more-projects:begin -->
-## Check Out My Other Projects
-
-| Project | Type |
-|---|---|
-| [SwiftNote](https://github.com/TheShadowNinjaGMD/SwiftNote) | macOS app |
-| [Timely.app](https://github.com/TheShadowNinjaGMD/Timely.app) | Web app |
-| [cobra-chess](https://github.com/TheShadowNinjaGMD/cobra-chess) | Chess tool |
-| [Focus-Shade](https://github.com/TheShadowNinjaGMD/Focus-Shade) | macOS app |
-| [remindersmenubar](https://github.com/TheShadowNinjaGMD/remindersmenubar) | macOS app |
-| [All projects](https://theshadowninjagmd.github.io/) | Portfolio |
-<!-- more-projects:end -->
+[View on GitHub](https://github.com/TheShadowNinjaGMD) · [Check out my other projects](https://github.com/TheShadowNinjaGMD?tab=repositories)
