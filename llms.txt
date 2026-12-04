@@ -2,8 +2,19 @@
 
 > Indie developer building small, focused apps. Everything is open source on GitHub.
 
-## Projects
-- [SwiftNote](https://theshadowninjagmd.github.io/SwiftNote/): free menu bar notes app for Mac with live Markdown, dictation, sticky notes and Apple Intelligence. Install: `brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote`
+## Mac apps
+- [SwiftNote](https://theshadowninjagmd.github.io/SwiftNote/): free menu bar notes app with live Markdown, dictation, sticky notes and Apple Intelligence. Install: `brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote`
+- [Focus-Shade](https://github.com/TheShadowNinjaGMD/Focus-Shade): dims everything except the focused window
+- [MacClicker](https://github.com/TheShadowNinjaGMD/MacClicker): auto-clicker and key repeater
+- [remindersmenubar](https://github.com/TheShadowNinjaGMD/remindersmenubar): Apple Reminders in the menu bar
+- [Unfurl](https://github.com/TheShadowNinjaGMD/Unfurl): Quick Look previews (early work)
+
+## Web apps and tools
+- [Cobra Chess](https://theshadowninjagmd.github.io/cobra-chess/): play Stockfish in the browser
+- [Chess Analysis Extension](https://github.com/TheShadowNinjaGMD/Chess-Analysis-Extension)
+- [Timely](https://theshadowninjagmd.github.io/Timely.app/) and [Timely V2](https://theshadowninjagmd.github.io/TimelyV2/): timers
+- [Wordle](https://theshadowninjagmd.github.io/Wordle/), [Odds](https://theshadowninjagmd.github.io/odds/), [Aim Trainer](https://theshadowninjagmd.github.io/aim-trainer/), [Typing Test](https://theshadowninjagmd.github.io/typing-test/), [Paste to Download](https://theshadowninjagmd.github.io/paste-image-to-download/)
+- [DrawToSolve](https://github.com/TheShadowNinjaGMD/DrawToSolve): handwritten math to LaTeX
 - [All repositories](https://github.com/TheShadowNinjaGMD?tab=repositories)
 
 ## Optional

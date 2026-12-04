@@ -1,41 +1,32 @@
 # TheShadowNinjaGMD – Portfolio
 
-My portfolio: an Apple-style, single-file site listing my open-source Mac apps, web apps and chess tools.
+Anay Patro's portfolio: the SwiftNote card up front, then every public project with live GitHub stats.
 
 **Live site:** https://theshadowninjagmd.github.io/
 
-## What's in `site/`
+## Files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The whole site: styles, scripts, SEO tags and JSON-LD |
-| `og-image.png`, `favicon.svg` | Social card and icon (the favicon is also embedded in the HTML) |
-| `sitemap.xml`, `robots.txt` | Search engine discovery |
-| `404.html` | Not-found page |
-| `<key>.txt`, `.github/workflows/indexnow.yml` | IndexNow: pings Bing and others on every push |
-| `.nojekyll` | Serve the files as they are |
+| `index.html`, `styles.css`, `app.js` | The site. No dependencies, no build step |
+| `icons/` | Project icons; list them in `ICONS` in `app.js` |
+| `data/stats.json` | Saved stats snapshot, shown before GitHub answers |
+| `scripts/update-stats.mjs`, `.github/workflows/stats.yml` | Refresh the snapshot every 3 hours |
+| `llms.txt`, `robots.txt`, `sitemap.xml` | Discovery |
+| `<key>.txt`, `.github/workflows/indexnow.yml` | IndexNow ping on every push |
 
-## Features
+## How the stats stay live and cached
 
-- Light and dark appearance, following your device
-- Filter by Mac apps, web apps or chess, plus search (press `/`)
-- Settings with iOS-style toggles: appearance, animations, notifications, sounds, confetti
-- Copy buttons for the Homebrew commands
-- Live GitHub star count (fails quietly offline)
-- No dependencies and no build step
+1. `data/stats.json` loads first.
+2. The browser keeps the last results in `localStorage`.
+3. The page then asks GitHub: repo list every 10 minutes, releases every hour, commit counts only after a repo is pushed.
+4. If GitHub's limit is reached, the page waits until it resets and shows saved figures.
 
-## Publish
+New public repos appear automatically. Categories, demo links and Homebrew commands are set at the top of `app.js`.
 
-```sh
-./publish.sh "Update portfolio"
-```
-
-Copies `site/` into `~/theshadowninjagmd.github.io` (cloning or creating the repo with `gh` if needed), then commits and pushes to `main`. Enable Pages once: **Settings → Pages → Deploy from branch → `main` / root**.
-
-After it's live, submit `https://theshadowninjagmd.github.io/sitemap.xml` in Google Search Console.
+After the first push, check the **Update stats** run under Actions. If it cannot push, enable
+**Settings → Actions → General → Workflow permissions → Read and write**.
 
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
-
-[View on GitHub](https://github.com/TheShadowNinjaGMD) · [Check out my other projects](https://github.com/TheShadowNinjaGMD?tab=repositories)

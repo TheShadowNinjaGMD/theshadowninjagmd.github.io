@@ -3,20 +3,54 @@
 
   var USER = 'TheShadowNinjaGMD';
   var PAGES_BASE = 'https://' + USER.toLowerCase() + '.github.io/';
-  var TAP = USER.toLowerCase() + '/tap';
-  var API = 'https://api.github.com/users/' + USER + '/repos?per_page=100&type=owner&sort=updated';
-  var CACHE_KEY = 'sn-repos-v2';
-  var CACHE_TTL = 10 * 60 * 1000;
+  var API = 'https://api.github.com/';
+  var SNAPSHOT = 'data/stats.json';
+  var CACHE_KEY = 'ap-stats-v1';
+  // How long each kind of live data is trusted before it is fetched again.
+  var LIST_TTL = 10 * 60 * 1000;
+  var RELEASE_TTL = 60 * 60 * 1000;
 
   // The profile repo and this site's own repo are not projects.
   var EXCLUDE = [USER.toLowerCase(), USER.toLowerCase() + '.github.io'];
+
+  // Mac apps that publish GitHub releases (downloads and version numbers).
+  var RELEASE_REPOS = ['swiftnote', 'focus-shade', 'macclicker', 'remindersmenubar'];
+
+  // Only casks whose download link works. SwiftNote's own tap carries the newest version.
+  var BREW = {
+    'swiftnote': 'brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote',
+    'focus-shade': 'brew install --cask theshadowninjagmd/tap/focus-shade',
+    'macclicker': 'brew install --cask theshadowninjagmd/tap/macclicker'
+  };
+
+  // Each project's own icon, copied from its repo. Anything not listed shows its first letter.
+  var ICONS = {
+    'aim-trainer': 'icons/aim-trainer.svg',
+    'chess-analysis-extension': 'icons/chess-analysis-extension.png',
+    'cobra-chess': 'icons/cobra-chess.svg',
+    'cps-test': 'icons/cps-test.svg',
+    'focus-shade': 'icons/focus-shade.png',
+    'macclicker': 'icons/macclicker.png',
+    'odds': 'icons/odds.png',
+    'paste-image-to-download': 'icons/paste-image-to-download.svg',
+    'reaction-test': 'icons/reaction-test.svg',
+    'remindersmenubar': 'icons/remindersmenubar.png',
+    'swiftnote': 'icons/swiftnote.png',
+    'timely.app': 'icons/timely.app.png',
+    'timelyv2': 'icons/timelyv2.png',
+    'typing-test': 'icons/typing-test.svg',
+    'unfurl': 'icons/unfurl.svg',
+    'wordle': 'icons/wordle.svg'
+  };
 
   var CATEGORY_MAP = {
     'swiftnote': 'macOS Swift Apps',
     'focus-shade': 'macOS Swift Apps',
     'macclicker': 'macOS Swift Apps',
+    'unfurl': 'macOS Swift Apps',
     'remindersmenubar': 'macOS Swift Apps',
     'wordle': 'Web Games & Testers',
+    'odds': 'Web Games & Testers',
     'cps-test': 'Web Games & Testers',
     'aim-trainer': 'Web Games & Testers',
     'reaction-test': 'Web Games & Testers',
@@ -28,50 +62,25 @@
     'chess-analysis-extension': 'Chess Tools',
     'homebrew-swiftnote': 'Productivity',
     'homebrew-tap': 'Productivity',
-    'project-updates': 'Productivity'
+    'project-updates': 'Productivity',
+    'drawtosolve': 'Productivity'
   };
 
-  // Repos with a playable GitHub Pages demo whatever their GitHub homepage says
-  // (keys are lower-case repo names).
-  var EXTRA_DEMOS = { 'cobra-chess': true };
+  // Repos that serve a playable page from GitHub Pages.
+  var DEMOS = ['cobra-chess', 'timely.app', 'timelyv2', 'wordle', 'odds', 'aim-trainer', 'typing-test', 'paste-image-to-download'];
 
-  // A repo has a live demo when its GitHub homepage points at its Pages site (the SEO
-  // script sets that only for repos that have an index.html), or it is listed above.
   function hasDemo(repo) {
-    return !!EXTRA_DEMOS[repo.name.toLowerCase()] ||
-      (repo.homepage || '').toLowerCase().indexOf(PAGES_BASE.toLowerCase()) === 0;
+    var home = (repo.homepage || '').toLowerCase();
+    var key = repo.name.toLowerCase();
+    return DEMOS.indexOf(key) !== -1 || (key !== 'swiftnote' && home.indexOf(PAGES_BASE) === 0);
   }
-
-  // Only used when the GitHub API is unreachable (rate limit, offline).
-  var FALLBACK = [
-    { name: 'SwiftNote', description: 'A native macOS notes app written in Swift.', language: 'Swift' },
-    { name: 'Focus-Shade', description: 'A macOS focus utility.', language: 'Swift' },
-    { name: 'remindersmenubar', description: 'Apple Reminders in your menu bar.', language: 'Swift' },
-    { name: 'MacClicker', description: 'An auto-clicker for macOS.', language: 'Swift' },
-    { name: 'cobra-chess', description: 'Play Stockfish 18 in your browser, offline, with post-game move review.', language: 'JavaScript' },
-    { name: 'Timely.app', description: 'A free browser app.', language: 'JavaScript' },
-    { name: 'Wordle', description: 'A browser word-guessing game.', language: 'JavaScript' },
-    { name: 'aim-trainer', description: 'A browser aim trainer.', language: 'JavaScript' },
-    { name: 'cps-test', description: 'A clicks-per-second test.', language: 'JavaScript' },
-    { name: 'reaction-test', description: 'A reaction-time test.', language: 'JavaScript' },
-    { name: 'typing-test', description: 'A typing speed test.', language: 'JavaScript' }
-  ].map(function (r) {
-    r.html_url = 'https://github.com/' + USER + '/' + r.name;
-    r.stargazers_count = 0;
-    r.fork = false;
-    r.topics = [];
-    if (['cps-test', 'reaction-test'].indexOf(r.name) === -1 && r.language === 'JavaScript') {
-      r.homepage = PAGES_BASE + r.name + '/';
-    }
-    return r;
-  });
 
   var LANG_COLORS = {
     'Swift': '#f05138', 'JavaScript': '#f1e05a', 'TypeScript': '#3178c6', 'HTML': '#e34c26',
     'CSS': '#7d57c1', 'Python': '#3572a5', 'Shell': '#89e051', 'Ruby': '#cc342d', 'Objective-C': '#438eff'
   };
 
-  var state = { repos: [], category: 'All', query: '', sort: 'stars', offline: false };
+  var state = { repos: [], category: 'All', query: '', sort: 'stars' };
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
@@ -89,10 +98,6 @@
     if (repo.language === 'Swift' || repo.language === 'Objective-C') return 'macOS Swift Apps';
     if (repo.homepage && repo.homepage.indexOf('github.io') !== -1) return 'Web Games & Testers';
     return 'Productivity';
-  }
-
-  function brewName(repo) {
-    return repo.name.toLowerCase().replace(/\.app$/, '').replace(/[^a-z0-9-]/g, '-');
   }
 
   function relTime(iso) {
@@ -138,25 +143,42 @@
     }
   }
 
-  function buildCard(repo, index) {
-    var category = categorize(repo);
+  function buildIcon(repo) {
+    var src = ICONS[repo.name.toLowerCase()];
+    if (!src) {
+      var letter = el('span', 'app-icon letter', repo.name.charAt(0).toUpperCase());
+      letter.setAttribute('aria-hidden', 'true');
+      return letter;
+    }
+    var img = el('img', 'app-icon');
+    img.src = src; img.alt = ''; img.width = 56; img.height = 56;
+    return img;
+  }
+
+  function link(text, href) {
+    var a = el('a', null, text);
+    a.href = href; a.rel = 'noopener';
+    return a;
+  }
+
+  // Same shape as the SwiftNote card at the top: icon, name, one line. The whole card is a link.
+  function buildCard(repo) {
+    var key = repo.name.toLowerCase();
     var card = el('article', 'card');
+    var demo = hasDemo(repo) ? PAGES_BASE + repo.name + '/' : '';
+    var website = repo.name === 'SwiftNote' ? PAGES_BASE + 'SwiftNote/' : repo.homepage;
+    if (demo || !(website && /^(https?:\/\/|\/)/.test(website))) website = '';
 
-    var top = el('div', 'card-top');
+    card.appendChild(buildIcon(repo));
+    var body = el('div', 'card-body');
     var h = el('h3', 'card-title');
-    var a = el('a', null, repo.name);
-    a.href = repo.html_url; a.rel = 'noopener';
-    h.appendChild(a);
-    top.appendChild(h);
-    var stars = el('span', 'stars', '★ ' + (repo.stargazers_count || 0));
-    stars.title = (repo.stargazers_count || 0) + ' GitHub stars';
-    top.appendChild(stars);
-    card.appendChild(top);
-
-    card.appendChild(el('p', 'card-desc', repo.description || 'No description yet.'));
+    var title = link(repo.name, demo || website || repo.html_url);
+    title.className = 'stretched';
+    h.appendChild(title);
+    body.appendChild(h);
+    body.appendChild(el('p', 'card-desc', repo.description || 'No description yet.'));
 
     var meta = el('div', 'card-meta');
-    meta.appendChild(el('span', 'tag', category));
     if (repo.language) {
       var lang = el('span', 'lang');
       var dot = el('span', 'dot');
@@ -165,36 +187,25 @@
       lang.appendChild(document.createTextNode(repo.language));
       meta.appendChild(lang);
     }
-    if (repo.pushed_at) meta.appendChild(el('span', null, 'Updated ' + relTime(repo.pushed_at)));
-    card.appendChild(meta);
+    if (isNum(repo.stars)) meta.appendChild(el('span', 'stars', '★ ' + fmt(repo.stars)));
+    repoNumbers(repo).forEach(function (n) { meta.appendChild(el('span', null, n)); });
+    if (repo.pushedAt) meta.appendChild(el('span', null, 'Updated ' + relTime(repo.pushedAt)));
+    body.appendChild(meta);
 
-    if (category === 'macOS Swift Apps') {
-      var cmd = 'brew install --cask ' + TAP + '/' + brewName(repo);
-      var block = el('div', 'codeblock');
-      block.appendChild(el('code', null, cmd));
-      var btn = el('button', 'copy', 'Copy');
+    var actions = el('div', 'actions');
+    if (demo) actions.appendChild(link('Live demo', demo));
+    if (website) actions.appendChild(link('Website', website));
+    actions.appendChild(link('Source', repo.html_url));
+    var cmd = BREW[key];
+    if (cmd) {
+      var btn = el('button', 'linkbtn', 'Copy brew command');
       btn.type = 'button';
       btn.setAttribute('aria-label', 'Copy install command for ' + repo.name);
       btn.addEventListener('click', function () { copyText(cmd, btn); });
-      block.appendChild(btn);
-      card.appendChild(block);
+      actions.appendChild(btn);
     }
-
-    var actions = el('div', 'actions');
-    if (hasDemo(repo)) {
-      var demo = el('a', 'primary', 'Live demo');
-      demo.href = PAGES_BASE + repo.name + '/'; demo.rel = 'noopener';
-      actions.appendChild(demo);
-    }
-    var src = el('a', null, 'Source');
-    src.href = repo.html_url; src.rel = 'noopener';
-    actions.appendChild(src);
-    if (repo.homepage && repo.homepage.indexOf(PAGES_BASE) !== 0 && /^https?:\/\//.test(repo.homepage)) {
-      var site = el('a', null, 'Website');
-      site.href = repo.homepage; site.rel = 'noopener';
-      actions.appendChild(site);
-    }
-    card.appendChild(actions);
+    body.appendChild(actions);
+    card.appendChild(body);
     return card;
   }
 
@@ -208,33 +219,55 @@
     });
     list.sort(function (a, b) {
       if (state.sort === 'name') return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
-      if (state.sort === 'updated') return new Date(b.pushed_at || 0) - new Date(a.pushed_at || 0);
-      return (b.stargazers_count || 0) - (a.stargazers_count || 0) || a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+      if (state.sort === 'updated') return new Date(b.pushedAt || 0) - new Date(a.pushedAt || 0);
+      return (b.stars || 0) - (a.stars || 0) || a.name.toLowerCase().localeCompare(b.name.toLowerCase());
     });
     return list;
   }
 
+  function isNum(n) { return typeof n === 'number' && isFinite(n); }
+  function fmt(n) { return n.toLocaleString('en'); }
+  function plural(n, word) { return fmt(n) + ' ' + word + (n === 1 ? '' : 's'); }
+
+  function repoNumbers(r) {
+    var out = [];
+    if (r.version) out.push(r.version);
+    if (isNum(r.downloads)) out.push(plural(r.downloads, 'download'));
+    if (r.forks) out.push(plural(r.forks, 'fork'));
+    if (isNum(r.commits)) out.push(plural(r.commits, 'commit'));
+    return out;
+  }
+
+  // A total is only shown when every repo it covers has a value, so it is never an undercount.
+  function total(list, key) {
+    if (!list.length || !list.every(function (r) { return isNum(r[key]); })) return '—';
+    return fmt(list.reduce(function (s, r) { return s + r[key]; }, 0));
+  }
+
+  function hasReleases(r) {
+    return RELEASE_REPOS.indexOf(r.name.toLowerCase()) !== -1 || !!r.version;
+  }
+
   function renderStats() {
-    var stars = 0, langs = {};
-    state.repos.forEach(function (r) {
-      stars += r.stargazers_count || 0;
-      if (r.language) langs[r.language] = true;
-    });
-    $('stat-projects').textContent = state.repos.length;
-    $('stat-stars').textContent = state.offline ? '—' : stars;
-    $('stat-langs').textContent = Object.keys(langs).length;
+    var langs = {};
+    state.repos.forEach(function (r) { if (r.language) langs[r.language] = true; });
+    $('stat-projects').textContent = state.repos.length || '—';
+    $('stat-stars').textContent = total(state.repos, 'stars');
+    $('stat-forks').textContent = total(state.repos, 'forks');
+    $('stat-downloads').textContent = total(state.repos.filter(hasReleases), 'downloads');
+    $('stat-commits').textContent = total(state.repos, 'commits');
+    $('stat-langs').textContent = Object.keys(langs).length || '—';
   }
 
   function render() {
     var grid = $('grid');
+    if (!state.repos.length && !state.loaded) return;   // keep the placeholders
     var list = visibleRepos();
     grid.textContent = '';
-    list.forEach(function (r, i) { grid.appendChild(buildCard(r, i)); });
+    list.forEach(function (r) { grid.appendChild(buildCard(r)); });
     grid.setAttribute('aria-busy', 'false');
-    $('empty').hidden = list.length > 0;
-    $('projects-meta').textContent = state.offline
-      ? 'Showing a saved list — live data is unavailable right now.'
-      : list.length + ' of ' + state.repos.length + ' projects · live from GitHub';
+    $('empty').hidden = list.length > 0 || !state.repos.length;
+    $('projects-meta').textContent = state.repos.length ? list.length + ' of ' + state.repos.length + ' projects' : '';
   }
 
   function setCategory(cat, skipHash) {
@@ -294,46 +327,191 @@
     });
   }
 
+  /* ---------- Data: saved snapshot -> browser cache -> live GitHub API ---------- */
+
+  var store = { listAt: 0, liveAt: 0, releaseAt: {}, repos: [], blockedUntil: 0 };
+  var busy = false;
+  var problem = '';   // '', 'rate' or 'network'
+
+  function find(list, name) {
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i];
+    return null;
+  }
+
   function readCache() {
     try {
       var raw = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-      if (raw && Array.isArray(raw.repos)) return raw;
+      if (raw && Array.isArray(raw.repos)) {
+        raw.releaseAt = raw.releaseAt || {};
+        return raw;
+      }
     } catch (e) {}
     return null;
   }
 
-  function applyRepos(repos, offline) {
-    state.repos = repos.filter(function (r) {
+  function saveCache() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+
+  // Take `newer` as the truth and fill anything it does not know from `older`.
+  function fill(newer, older) {
+    return newer.map(function (n) {
+      var o = find(older, n.name), out = {}, k;
+      if (o) for (k in o) out[k] = o[k];
+      for (k in n) if (n[k] !== null && n[k] !== undefined) out[k] = n[k];
+      return out;
+    });
+  }
+
+  function publish() {
+    state.loaded = state.loaded || store.repos.length > 0 || !busy;
+    state.repos = store.repos.filter(function (r) {
       return !r.fork && EXCLUDE.indexOf(r.name.toLowerCase()) === -1;
     });
-    state.offline = !!offline;
     renderStats();
     render();
+    renderFreshness();
+  }
+
+  function renderFreshness() {
+    var when = store.listAt ? relTime(new Date(store.listAt).toISOString()) : '';
+    var text;
+    if (busy) text = 'Checking GitHub…';
+    else if (!store.repos.length) text = 'Stats are unavailable right now.';
+    else if (problem === 'rate') text = 'GitHub’s hourly limit is reached. Showing saved stats from ' + when + '.';
+    else if (problem === 'network') text = 'Couldn’t reach GitHub. Showing saved stats from ' + when + '.';
+    else if (Date.now() - store.liveAt < LIST_TTL) text = 'Live from GitHub · checked ' + when;
+    else text = 'Saved stats from ' + when;
+    $('freshness').textContent = text;
+    $('refresh').disabled = busy || Date.now() < store.blockedUntil;
+  }
+
+  function api(path) {
+    if (Date.now() < store.blockedUntil) return Promise.reject({ rate: true });
+    return fetch(API + path, { headers: { Accept: 'application/vnd.github+json' } }).then(function (res) {
+      var left = res.headers.get('x-ratelimit-remaining');
+      if ((res.status === 403 || res.status === 429) && (left === '0' || res.status === 429 || res.headers.get('retry-after'))) {
+        var reset = Number(res.headers.get('x-ratelimit-reset')) * 1000;
+        var wait = Number(res.headers.get('retry-after')) * 1000;
+        store.blockedUntil = wait ? Date.now() + wait : (reset > Date.now() ? reset : Date.now() + 15 * 60 * 1000);
+        saveCache();
+        throw { rate: true };
+      }
+      if (!res.ok) throw { status: res.status };
+      return res.json().then(function (body) { return { body: body, link: res.headers.get('link') || '' }; });
+    });
+  }
+
+  function fail(err) { problem = err && err.rate ? 'rate' : (problem || 'network'); }
+
+  function refreshList() {
+    return api('users/' + USER + '/repos?per_page=100&type=owner').then(function (res) {
+      var live = res.body.map(function (r) {
+        return {
+          name: r.name, description: r.description, html_url: r.html_url, homepage: r.homepage,
+          language: r.language, stars: r.stargazers_count, forks: r.forks_count,
+          pushedAt: r.pushed_at, fork: r.fork
+        };
+      });
+      // The live list decides which repos exist; deleted or renamed ones drop out.
+      store.repos = fill(live, store.repos);
+      store.listAt = store.liveAt = Date.now();
+    });
+  }
+
+  function refreshReleases(r) {
+    return api('repos/' + USER + '/' + r.name + '/releases?per_page=100').then(function (res) {
+      var downloads = 0, version = null;
+      res.body.forEach(function (rel) {
+        if (rel.draft) return;
+        if (!version && !rel.prerelease) version = rel.tag_name;
+        (rel.assets || []).forEach(function (a) {
+          // The Sparkle update feed is polled by installed apps; it is not a download.
+          if (!/\.(xml|sig|sha256|txt)$/i.test(a.name)) downloads += a.download_count || 0;
+        });
+      });
+      r.downloads = downloads;
+      r.version = version;
+      store.releaseAt[r.name] = Date.now();
+    });
+  }
+
+  // One commit per page, so the last page number is the commit count.
+  function refreshCommits(r) {
+    var pushed = r.pushedAt;
+    return api('repos/' + USER + '/' + r.name + '/commits?per_page=1').then(function (res) {
+      var last = /[?&]page=(\d+)>;\s*rel="last"/.exec(res.link);
+      r.commits = last ? Number(last[1]) : res.body.length;
+      r.commitsAt = pushed;
+    });
+  }
+
+  function refresh(force) {
+    if (busy) return;
+    if (Date.now() < store.blockedUntil) { problem = 'rate'; renderFreshness(); return; }
+    var now = Date.now();
+    // Only this browser's own last check counts: a fresh snapshot is still not live.
+    var needList = force || now - store.liveAt >= LIST_TTL;
+    busy = true;
+    problem = '';
+    renderFreshness();
+
+    (needList ? refreshList() : Promise.resolve())
+      .then(function () {
+        saveCache();
+        publish();
+        var jobs = [];
+        store.repos.forEach(function (r) {
+          if (r.fork || EXCLUDE.indexOf(r.name.toLowerCase()) !== -1) return;
+          if (hasReleases(r) && (force || now - (store.releaseAt[r.name] || 0) >= RELEASE_TTL)) {
+            jobs.push(function () { return refreshReleases(r); });
+          }
+          // Commit counts only change after a push, so unchanged repos cost no request.
+          if (!isNum(r.commits) || r.commitsAt !== r.pushedAt) jobs.push(function () { return refreshCommits(r); });
+        });
+        return jobs.reduce(function (chain, job) {
+          return chain.then(job).catch(fail);
+        }, Promise.resolve());
+      })
+      .catch(fail)
+      .then(function () {
+        busy = false;
+        saveCache();
+        publish();
+      });
+  }
+
+  function loadSnapshot() {
+    return fetch(SNAPSHOT, { cache: 'no-cache' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .catch(function () { return null; });
   }
 
   function load() {
     var cached = readCache();
-    if (cached && Date.now() - cached.t < CACHE_TTL) { applyRepos(cached.repos, false); return; }
+    if (cached) { store = cached; publish(); }
 
-    fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
-      .then(function (res) {
-        if (!res.ok) throw new Error('GitHub API ' + res.status);
-        return res.json();
-      })
-      .then(function (repos) {
-        var slim = repos.map(function (r) {
-          return {
-            name: r.name, description: r.description, html_url: r.html_url, homepage: r.homepage,
-            language: r.language, stargazers_count: r.stargazers_count, pushed_at: r.pushed_at,
-            topics: r.topics || [], fork: r.fork
-          };
-        });
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), repos: slim })); } catch (e) {}
-        applyRepos(slim, false);
-      })
-      .catch(function () {
-        applyRepos(cached ? cached.repos : FALLBACK, true);
-      });
+    loadSnapshot().then(function (snap) {
+      if (snap && Array.isArray(snap.repos)) {
+        var at = Date.parse(snap.generatedAt) || 0;
+        if (at > store.listAt) {
+          store.repos = fill(snap.repos, store.repos);
+          store.listAt = at;
+          // The snapshot's release figures are as fresh as the snapshot itself.
+          snap.repos.forEach(function (r) {
+            if (isNum(r.downloads)) store.releaseAt[r.name] = Math.max(at, store.releaseAt[r.name] || 0);
+          });
+        } else {
+          store.repos = fill(store.repos, snap.repos);
+        }
+        publish();
+      }
+      refresh(false);
+    });
+
+    $('refresh').addEventListener('click', function () { refresh(true); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(false); });
+    setInterval(function () { if (!document.hidden) refresh(false); else renderFreshness(); }, 60 * 1000);
   }
 
   readHash();
