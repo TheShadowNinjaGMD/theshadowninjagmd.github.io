@@ -6,7 +6,6 @@ API="${GITHUB_API_URL:-https://api.github.com}"
 OUT="${STATS_OUT:-data/stats.json}"
 TOKEN="${GITHUB_TOKEN:-}"
 
-# Check for required tools
 for cmd in curl jq; do
   if ! (( $+commands[$cmd] )); then
     echo "Error: Required tool '$cmd' is not installed." >&2
@@ -14,22 +13,12 @@ for cmd in curl jq; do
   fi
 done
 
-# Common curl headers (Zsh array)
-typeset -a HEADERS
-HEADERS=("Accept: application/vnd.github+json")
+typeset -a CURL_ARGS
+CURL_ARGS=(-s -H "Accept: application/vnd.github+json")
 if [[ -n "$TOKEN" ]]; then
-  HEADERS+=("Authorization: Bearer $TOKEN")
+  CURL_ARGS+=(-H "Authorization: Bearer $TOKEN")
 fi
 
-# Function to build curl header arguments
-get_curl_headers() {
-  local h
-  for h in "${HEADERS[@]}"; do
-    echo -n "-H \"$h\" "
-  done
-}
-
-# Function to fetch paginated GitHub data
 fetch_paginated() {
   local url="$1"
   local all_data="[]"
@@ -39,8 +28,7 @@ fetch_paginated() {
     response_file=$(mktemp)
     header_file=$(mktemp)
 
-    # Fetch response body and headers
-    code=$(eval curl -s -D \"$header_file\" -o \"$response_file\" -w \"%{http_code}\" $(get_curl_headers) \"$url\")
+    code=$(curl "${CURL_ARGS[@]}" -D "$header_file" -o "$response_file" -w "%{http_code}" "$url")
     
     if [[ "$code" -ge 400 ]]; then
       echo "Error: HTTP $code from $url" >&2
@@ -49,10 +37,8 @@ fetch_paginated() {
       exit 1
     fi
 
-    # Append page data to array
-    all_data=$(jq -s '.[0] + .[1]' "$all_data" "$response_file")
+    all_data=$(jq --argjson prev "$all_data" '$prev + .' "$response_file")
 
-    # Check for 'rel="next"' in Link header
     local next_url=""
     if grep -q 'rel="next"' "$header_file"; then
       next_url=$(grep -i '^Link:' "$header_file" | tr ',' '\n' | grep 'rel="next"' | sed -E 's/.*<([^>]+)>.*/\1/')
@@ -74,18 +60,15 @@ if [[ $(echo "$RAW_REPOS" | jq 'length') -eq 0 ]]; then
   exit 1
 fi
 
-# Load previous stats if they exist
 PREVIOUS="{}"
 if [[ -f "$OUT" ]]; then
   PREVIOUS=$(cat "$OUT")
 fi
 
-# Filter out forks and private repos, sort alphabetically by name
 FILTERED_REPOS=$(echo "$RAW_REPOS" | jq '[.[] | select(.fork == false and .private == false)] | sort_by(.name)')
 REPO_COUNT=$(echo "$FILTERED_REPOS" | jq 'length')
 PROCESSED_REPOS="[]"
 
-# Iterate through repos using a Zsh loop over jq stream
 for i in {0..$((REPO_COUNT - 1))}; do
   r=$(echo "$FILTERED_REPOS" | jq --argjson i "$i" '.[$i]')
   name=$(echo "$r" | jq -r '.name')
@@ -93,16 +76,18 @@ for i in {0..$((REPO_COUNT - 1))}; do
   html_url=$(echo "$r" | jq -r '.html_url')
   homepage=$(echo "$r" | jq -r '.homepage // empty')
   language=$(echo "$r" | jq -r '.language // empty')
-  stars=$(echo "$r" | jq -r '.stargazers_count')
-  forks=$(echo "$r" | jq -r '.forks_count')
-  pushed_at=$(echo "$r" | jq -r '.pushed_at')
+  stars=$(echo "$r" | jq -r '.stargazers_count // 0')
+  forks=$(echo "$r" | jq -r '.forks_count // 0')
+  pushed_at=$(echo "$r" | jq -r '.pushed_at // empty')
 
-  # Find old repo stats to preserve
   old_repo=$(echo "$PREVIOUS" | jq --arg name "$name" '.repos[]? | select(.name == $name)')
   old_commits=$(echo "$old_repo" | jq -r '.commits // "null"')
-  old_commits_at=$(echo "$old_repo" | jq -r '.commitsAt // "null"')
   old_downloads=$(echo "$old_repo" | jq -r '.downloads // "null"')
   old_version=$(echo "$old_repo" | jq -r '.version // "null"')
+
+  [[ -z "$old_commits" ]] && old_commits="null"
+  [[ -z "$old_downloads" ]] && old_downloads="null"
+  [[ -z "$old_version" ]] && old_version="null"
   
   if [[ "$description" == "null" || -z "$description" ]]; then
     description=$(echo "$old_repo" | jq -r '.description // "null"')
@@ -110,6 +95,8 @@ for i in {0..$((REPO_COUNT - 1))}; do
   if [[ "$homepage" == "null" || -z "$homepage" ]]; then
     homepage=$(echo "$old_repo" | jq -r '.homepage // "null"')
   fi
+  [[ -z "$description" ]] && description="null"
+  [[ -z "$homepage" ]] && homepage="null"
 
   echo "Processing repo: $name..."
 
@@ -118,7 +105,7 @@ for i in {0..$((REPO_COUNT - 1))}; do
   
   commits_response=$(mktemp)
   commits_header=$(mktemp)
-  commit_code=$(eval curl -s -D \"$commits_header\" -o \"$commits_response\" -w \"%{http_code}\" $(get_curl_headers) \"${API}/repos/${USER}/${name}/commits?per_page=1\")
+  commit_code=$(curl "${CURL_ARGS[@]}" -D "$commits_header" -o "$commits_response" -w "%{http_code}" "${API}/repos/${USER}/${name}/commits?per_page=1")
   
   if [[ "$commit_code" -eq 200 ]]; then
     if grep -q 'rel="last"' "$commits_header"; then
@@ -138,7 +125,7 @@ for i in {0..$((REPO_COUNT - 1))}; do
   version="$old_version"
   downloads="$old_downloads"
   
-  releases_json=$(eval curl -s $(get_curl_headers) \"${API}/repos/${USER}/${name}/releases\" 2>/dev/null || echo "[]")
+  releases_json=$(curl "${CURL_ARGS[@]}" "${API}/repos/${USER}/${name}/releases" 2>/dev/null || echo "[]")
   if echo "$releases_json" | jq -e 'type == "array"' >/dev/null 2>&1; then
     valid_releases=$(echo "$releases_json" | jq '[.[] | select(.draft == false)]')
     if [[ $(echo "$valid_releases" | jq 'length') -gt 0 ]]; then
@@ -147,7 +134,7 @@ for i in {0..$((REPO_COUNT - 1))}; do
         version="$non_pre"
       fi
       
-      downloads=$(echo "$valid_releases" | jq '[.assets[]? | select(.name | test("\\.(xml|sig|sha256|txt)$"; "i") | not) | .download_count] | add // 0')
+      downloads=$(echo "$valid_releases" | jq '[.[].assets[]? | select(.name | test("\\.(xml|sig|sha256|txt)$"; "i") | not) | .download_count] | add // 0')
     fi
   fi
 
@@ -157,27 +144,27 @@ for i in {0..$((REPO_COUNT - 1))}; do
     --arg url "$html_url" \
     --arg home "$homepage" \
     --arg lang "$language" \
-    --argjson stars "$stars" \
-    --argjson forks "$forks" \
+    --argjson stars "${stars:-0}" \
+    --argjson forks "${forks:-0}" \
     --arg pushed "$pushed_at" \
-    --argjson commits "$commits" \
+    --argjson commits "${commits:-null}" \
     --arg commitsAt "$commits_at" \
-    --argjson downloads "$downloads" \
+    --argjson downloads "${downloads:-null}" \
     --arg version "$version" \
     '{
       name: $name,
-      description: (if $desc == "null" then null else $desc end),
+      description: (if $desc == "null" or $desc == "" then null else $desc end),
       html_url: $url,
-      homepage: (if $home == "null" then null else $home end),
+      homepage: (if $home == "null" or $home == "" then null else $home end),
       language: (if $lang == "" then null else $lang end),
       stars: $stars,
       forks: $forks,
-      pushedAt: $pushed,
+      pushedAt: (if $pushed == "" then null else $pushed end),
       fork: false,
-      commits: (if $commits == "null" then null else $commits end),
-      commitsAt: (if $commitsAt == "null" then null else $commitsAt end),
-      downloads: (if $downloads == "null" then null else $downloads end),
-      version: (if $version == "null" then null else $version end)
+      commits: $commits,
+      commitsAt: (if $commitsAt == "null" or $commitsAt == "" then null else $commitsAt end),
+      downloads: $downloads,
+      version: (if $version == "null" or $version == "" then null else $version end)
     }')
 
   PROCESSED_REPOS=$(echo "$PROCESSED_REPOS" | jq --argjson r "$repo_obj" '. + [$r]')
