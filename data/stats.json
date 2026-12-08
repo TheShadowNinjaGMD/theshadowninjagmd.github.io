@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T13:26:06.962Z",
+ "generatedAt": "2026-12-08T04:24:30.223Z",
  "repos": [
   {
    "name": ".github",
@@ -13,6 +13,21 @@
    "fork": false,
    "commits": 3,
    "commitsAt": "2026-12-04T10:30:57Z",
+   "downloads": null,
+   "version": null
+  },
+  {
+   "name": "1.6.4",
+   "description": "Free, open-source emoji autocomplete for macOS",
+   "html_url": "https://github.com/TheShadowNinjaGMD/1.6.4",
+   "homepage": null,
+   "language": null,
+   "stars": 0,
+   "forks": 0,
+   "pushedAt": "2026-12-08T03:58:31Z",
+   "fork": false,
+   "commits": null,
+   "commitsAt": null,
    "downloads": null,
    "version": null
   },
@@ -50,7 +65,7 @@
    "name": "ChessCheatCheck",
    "description": "Statistical fair-play analysis of public Chess.com data, in a liquid-glass UI.",
    "html_url": "https://github.com/TheShadowNinjaGMD/ChessCheatCheck",
-   "homepage": null,
+   "homepage": "https://theshadowninjagmd.github.io/ChessCheatCheck/",
    "language": "JavaScript",
    "stars": 0,
    "forks": 0,
@@ -123,16 +138,16 @@
   },
   {
    "name": "homebrew-swiftnote",
-   "description": "Homebrew tap for SwiftNote, the menu bar notes app (also available from the unified tap).",
+   "description": "Homebrew tap for SwiftNote, a menu bar notes app for Mac. brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote",
    "html_url": "https://github.com/TheShadowNinjaGMD/homebrew-swiftnote",
-   "homepage": null,
+   "homepage": "https://theshadowninjagmd.github.io/SwiftNote/",
    "language": "Ruby",
    "stars": 1,
    "forks": 0,
-   "pushedAt": "2026-12-06T00:08:53Z",
+   "pushedAt": "2026-12-08T03:33:12Z",
    "fork": false,
-   "commits": 14,
-   "commitsAt": "2026-12-06T00:08:53Z",
+   "commits": 16,
+   "commitsAt": "2026-12-08T03:33:12Z",
    "downloads": null,
    "version": null
   },
@@ -219,12 +234,12 @@
    "language": "Swift",
    "stars": 1,
    "forks": 0,
-   "pushedAt": "2026-12-06T03:15:19Z",
+   "pushedAt": "2026-12-08T03:54:33Z",
    "fork": false,
-   "commits": 12,
-   "commitsAt": "2026-12-06T03:15:19Z",
+   "commits": 18,
+   "commitsAt": "2026-12-08T03:54:33Z",
    "downloads": 7,
-   "version": "v1.6.2"
+   "version": "v1.6.3"
   },
   {
    "name": "reaction-test",
@@ -264,12 +279,12 @@
    "language": "Swift",
    "stars": 2,
    "forks": 0,
-   "pushedAt": "2026-12-07T12:25:07Z",
+   "pushedAt": "2026-12-08T03:33:04Z",
    "fork": false,
-   "commits": 77,
-   "commitsAt": "2026-12-07T12:25:07Z",
-   "downloads": 52,
-   "version": "v1.4.1"
+   "commits": 83,
+   "commitsAt": "2026-12-08T03:33:04Z",
+   "downloads": 59,
+   "version": "v1.4.3"
   },
   {
    "name": "TheShadowNinjaGMD",
@@ -294,10 +309,10 @@
    "language": "JavaScript",
    "stars": 1,
    "forks": 0,
-   "pushedAt": "2026-12-07T02:34:07Z",
+   "pushedAt": "2026-12-08T01:26:43Z",
    "fork": false,
-   "commits": 20,
-   "commitsAt": "2026-12-07T02:34:07Z",
+   "commits": 22,
+   "commitsAt": "2026-12-08T01:26:43Z",
    "downloads": null,
    "version": null
   },
