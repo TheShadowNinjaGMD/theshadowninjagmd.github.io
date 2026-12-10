@@ -4,11 +4,13 @@
 .LSOverride
 ._*
 
-# Editors
-.vscode/
+# Editors and IDEs
 .idea/
+.vscode/
 *.swp
+*~
 
-# Logs and temp files
+# Logs and local environment
 *.log
-*.tmp
+.env
+.env.local
