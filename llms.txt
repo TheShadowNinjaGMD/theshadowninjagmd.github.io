@@ -1,0 +1,10 @@
+# Anay Patro (TheShadowNinjaGMD)
+
+> Indie developer building small, focused apps. Everything is open source on GitHub.
+
+## Projects
+- [SwiftNote](https://theshadowninjagmd.github.io/SwiftNote/): free menu bar notes app for Mac with live Markdown, dictation, sticky notes and Apple Intelligence. Install: `brew install --cask TheShadowNinjaGMD/swiftnote/swiftnote`
+- [All repositories](https://github.com/TheShadowNinjaGMD?tab=repositories)
+
+## Optional
+- [SwiftNote for AI assistants](https://theshadowninjagmd.github.io/SwiftNote/llms.txt)
