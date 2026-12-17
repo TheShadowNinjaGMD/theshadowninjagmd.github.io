@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-17T13:05:17.969Z",
+ "generatedAt": "2026-12-17T19:45:34.430Z",
  "repos": [
   {
    "name": ".github",
@@ -58,6 +58,21 @@
    "fork": false,
    "commits": 5,
    "commitsAt": "2026-12-08T11:29:08Z",
+   "downloads": null,
+   "version": null
+  },
+  {
+   "name": "claude-upgrade-marketplace",
+   "description": null,
+   "html_url": "https://github.com/TheShadowNinjaGMD/claude-upgrade-marketplace",
+   "homepage": null,
+   "language": "HTML",
+   "stars": 0,
+   "forks": 0,
+   "pushedAt": "2026-12-17T13:30:19Z",
+   "fork": false,
+   "commits": 1,
+   "commitsAt": "2026-12-17T13:30:19Z",
    "downloads": null,
    "version": null
   },
@@ -294,10 +309,10 @@
    "language": "JavaScript",
    "stars": 1,
    "forks": 0,
-   "pushedAt": "2026-12-17T05:52:35Z",
+   "pushedAt": "2026-12-17T13:05:19Z",
    "fork": false,
-   "commits": 41,
-   "commitsAt": "2026-12-17T05:52:35Z",
+   "commits": 42,
+   "commitsAt": "2026-12-17T13:05:19Z",
    "downloads": null,
    "version": null
   },
