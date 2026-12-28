@@ -49,6 +49,7 @@
     'swiftnote': 'icons/swiftnote.png',
     'timely.app': 'icons/timely.svg',
     'timelyv2': 'icons/timelyv2.png',
+    'tuner': 'icons/tuner.svg',
     'typing-test': 'icons/typing-test.svg',
     'unfurl': 'icons/unfurl.png',
     'wordle': 'icons/wordle.svg'
