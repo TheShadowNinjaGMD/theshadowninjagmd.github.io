@@ -27,10 +27,12 @@
   var ICONS = {
     '.github': 'icons/github.svg',
     'aim-trainer': 'icons/aim-trainer.svg',
+    'aios': 'icons/aios.svg',
     'chess-analysis-extension': 'icons/chess-analysis-extension.png',
     'chess-cheat-check': 'icons/chess-sus.svg',
     'chess-sus': 'icons/chess-sus.svg',
     'chesscheatcheck': 'icons/chess-sus.svg',
+    'claude-upgrade-marketplace': 'icons/claude-upgrade-marketplace.svg',
     'cobra-chess': 'icons/cobra-chess.svg',
     'cps-test': 'icons/cps-test.svg',
     'drawtosolve': 'icons/drawtosolve.svg',
