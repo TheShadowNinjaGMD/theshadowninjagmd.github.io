@@ -30,3 +30,16 @@ After the first push, check the **Update stats** run under Actions. If it cannot
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+<!-- more-projects:begin -->
+## Check Out My Other Projects
+
+| Project | Type |
+|---|---|
+| [SwiftNote](https://github.com/TheShadowNinjaGMD/SwiftNote) | macOS app |
+| [Timely.app](https://github.com/TheShadowNinjaGMD/Timely.app) | Web app |
+| [cobra-chess](https://github.com/TheShadowNinjaGMD/cobra-chess) | Chess tool |
+| [Focus-Shade](https://github.com/TheShadowNinjaGMD/Focus-Shade) | macOS app |
+| [remindersmenubar](https://github.com/TheShadowNinjaGMD/remindersmenubar) | macOS app |
+| [All projects](https://theshadowninjagmd.github.io/) | Portfolio |
+<!-- more-projects:end -->
